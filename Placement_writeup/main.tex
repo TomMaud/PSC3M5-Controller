@@ -1,0 +1,358 @@
+\documentclass[12pt]{article}
+\usepackage{graphicx}
+\usepackage{parskip}
+\usepackage{geometry}
+\usepackage{placeins}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{mathptmx}
+\usepackage{url}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{pdfpages}
+\usepackage{lscape}
+\usepackage{url}
+
+\geometry{a4paper, total={170mm,257mm}, left=20mm, top=20mm}
+
+\title{Evaluation of the Infineon KIT-PSC3M5-MC1 Motor Control Platform with PMSM control}
+\author{Tom C. Maud}
+\date{}
+
+\begin{document}
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+\section{Abstract}
+This project investigates the Infineon KIT-PSC3M5-MC1 Motor Control Platform through the implementation and evaluation of a series of tests using a Permanent Magnet Synchronous Motor (PMSM). The evaluation considers the capabilities of the development board, alongside the accompanying documentation, recommended software tools and development resources. Additionally, the platform is integrated into wider hardware and software projects to investigate its practicality, flexibility and suitability for more complex motor control applications.
+
+Throughout the evaluation, the Infineon board is compared against a selection of alternative motor control development boards from competing manufacturers such as Texas Instruments, Microchip, and STMicroelectronics, considering attributes such as cost, capabilities, documentation, ease of development and available hardware features. These comparisons aim to establish the strengths and limitations of the Infineon platform and assess its value and suitability for prospective users.
+
+\newpage
+\section{Introduction}
+\subsection{Historical background}
+Since Michael Faraday demonstrated continuous electromagnetic rotation in 1821, electric motors have become an essential component of industry and modern society. Faraday's experiment, which consisted of a current-carrying wire suspended in mercury alongside a permanent magnet, demonstrated that the interaction between electricity and magnetism could produce continuous mechanical movement\cite{royalInstitutionFaradayApparatus}, establishing an important foundation for the development of modern electric motors.
+
+The widespread adoption of electric motors transformed industrial manufacturing, providing a more flexible alternative to steam-powered machinery and manual labour. Use of electric motors enabled factories to be established closer to growing cities and transportation networks rather than being restricted to locations near rivers or coal supplies due to the machinery not being reliant on steam power. Electrification also facilitated the development of production lines and allowed for manufacturing processes to become increasingly automated which improved productivity and reduced production costs. Electric motors also contributed greatly to the mechanisation of agriculture, reducing reliance on human and animal labour while increasing the efficiency of food production. Their adoption also enabled the development of domestic appliances including washing machines and fridges which contributed to improvements in living standards. 
+
+In the modern day electric motors are still a fundamental component of infrastructure, with applications ranging from industrial machinery to renewable energy systems with electric motor systems accounting for approximately 53\% of worldwide electricity consumption in 2023\cite{iea4e2025ElectricMotorSystems}. Improving the efficiency of electric motors is an important part of reducing global energy consumption in a move towards net zero.
+
+Permanent Magnet Synchronous Motors (PMSMs) are an important part of modern systems due to their high efficiency, power density, compact footprint and precise control capabilities which allow them to being suitable for use in many fields including electric vehicles, robotics, industrial automation and renewable energy generation.
+
+While advancements in motor construction have enabled significant improvements, developments in their control technology are also equally important. Early motors relied on simple circuits and mechanical switching to provide basic functions like starting, stopping and reversing. As industrial applications became more demanding methods such as electromechanical relays, rheostats and motor starters provided better methods of controlling motor operation but these approaches were limited, particularly when varying motor speed was required.
+
+The invention of the transistor in 1947 was an important advancement in electronic switching, enabling more sophisticated motor-drive systems. Variable Frequency Drives (VFDs) and Pulse Width Modulation (PWM) became important techniques for controlling the speed and operation of AC motors by regulating the electrical frequency and voltage. More recent advances in integrated circuits, microcontrollers and Digital Signal Processors have enabled increasingly precise control of motors and their speed, position and torque. Techniques such as Field-Oriented Control (FOC) allow powerful control of motors through the independent regulation of motor current components. These developments, along with an increase of electrically controlled machinery and developments in controllers such as programmable logic controllers (PLCs), allowed for increased industrial automation across manufacturing systems using increasingly complex systems with reduced human intervention
+\cite{betancourt2026DisneylandAutomation}.
+
+\subsection{Project Motivation}
+The increasing complexity of control techniques has created a requirement for specialised motor-control hardware that is capable of handling the high-speed processing and precise analogue measurements that is required. As a consequence, manufacturers have developed dedicated microcontrollers and platforms to simplify the implementation of modern motor-control systems. One such example is the Infineon KIT-PSC3M5-MC1 Motor Control Platform, which utilises the PSoC Control C3M5 microcontroller to provide an integrated development environment for motor-control applications.
+
+Today, there are numerous motor-control development platforms are available, each having different hardware capabilities, software ecosystems, documentation and manufacturer support. These differences can have a significant influence on the selection of a platform for an application. In addition to the hardware features, the quality of the manufacturer's documentation, software libraries and example projects can also significantly affect the time and difficulty involved in integrating the controller into a system.
+
+\subsection{Project Aim and Objectives}
+The aim of this project was to evaluate the Infineon KIT-PSC3M5-MC1 Motor Control Platform, investigating its hardware, software and supporting development ecosystem. This involved operating a Permanent Magnet Synchronous Motor using the supplied code examples, testing the functionality of onboard peripherals, and the implementation of external control and telemetry interfaces. During the process the documentation, software and development tools were also assessed to establish how effectively they support the implementation of motor-control applications.
+
+The platform was subsequently evaluated against competing control boards to identify the strengths, limitations and suitability it presents for different applications.
+
+The objectives decided on to measure success were:
+\begin{itemize}
+    \item Investigate the architecture and specifications of the Infineon KIT-PSC3M5-MC1
+    \item Configure and operate a PMSM using the manufacturer's supplied motor-control software.
+    \item Investigate the functionality of onboard peripherals and communication interfaces.
+    \item Develop external control and telemetry functionality.
+    \item Evaluate the documentation, examples and development environment.
+    \item Compare with competing motor-control development platforms.
+    \item Assess the platform's suitability and commercial value .
+\end{itemize}
+
+\subsection{Project Scope and Limitations}
+For this evaluation I primarily wanted to use components that were included in the kit to assess the value proposition of the set. Due to this some features of the kit were untested, the most notable of these being the motor encoder which would have been a significant additional purchase. Other constraints to be considered included time, only having a limited time to work on the project due to deadlines and lab access times and budget, wanting to keep any additional components to a minimum. 
+
+\subsection{Commercial Considerations}
+Throughout the project an emphasis was placed on considering the value of the controller for a commercial project. This included consideration of the cost and what is offered by the board but also considering its ease of development, the maturity and quality of the surrounding ecosystem, the learning curve for programming the system, the availability of the board, how far into the lifecycle it is and what if any additional hardware is offered. The ease of learning to use the system is especially important as the development time comes at a commercial cost. A board that is slightly more expensive but significantly easier to integrate may represent better value for a commercial engineering project.
+
+\subsection{Professional and Ethical Considerations}
+During the development process a number of professional considerations were made. A major one was planning the project to utilise resources effectively while keeping to deadlines and limited lab availability while maintaining reproducible test configurations and recording and documenting experimental results. To assist in tracking progress a number of progress indicators were used, plotting achievement of major milestones, and the project was tracked rigorously using git. The use of version control allowed changes to be tracked which assisted in debugging by allowing checks against older working code. 
+
+Another major consideration was the intellectual property and licensing of the manufacturer's software and documentation. All the provided examples from Infineon are free and open source on GitHub while the recommended software is free to use but contains proprietary components. 
+During the project the ethical implications were often considered, considering how if the board was implemented into a larger system and were to fail it would prioritise keeping the user safe through means such as ensuring communication loss does not result in uncontrolled motor operation and any fault conditions should be detected and handled appropriately. It was also analysed for how accessible using it is, considering how easy the software is to use and was how accessible and usable it is for engineers with reduced motor skills. 
+
+Safety was also a primary consideration throughout practical development and testing process. Although the low operating voltage greatly reduced the risk of electric shock, other hazards remained while working around the lab. To combat this appropriate precautions were taken during assembly, wiring and testing to minimise the likelihood of injury or equipment damage such as wearing required PPE and taking due care around any tools being used.
+\newpage
+\section{Background}
+\subsection{Permanent Magnet Synchronous Motor (PMSM)}
+
+Permanent Magnet Synchronous Motors (PMSM) are high-efficiency, brushless AC motors that utilise permanent magnets in the rotor. The rotor rotates in sync with a rotating magnetic field produced by the stator and doesn't require an induced rotor current to produce the magnetic field as the the rotor excitation is provided by the permanent magnets eliminating associated rotor copper losses and contributing to their high efficiency and low maintenance requirements.
+
+A conventional PMSM consists of two main components, a stator and a rotor, separated by a small air gap. The stator is the outer section of the motor that remains stationary, it contains three-phase copper windings distributed within slots around a laminated silicon-steel core. The rotor is the rotating central component and contains high-strength permanent magnets, commonly manufactured from materials such as neodymium-iron-boron that provide a high magnetic flux density\cite{nvis2026WorkingPrinciplePMSM}, that produce a constant magnetic field without requiring an external excitation supply..
+
+When a three-phase AC current is applied to the stator windings a rotating magnetic field that continuously rotates around the stator is produced as the three current phases are displaced by 120 degrees from one another. The speed of this rotating field is the synchronous speed ($N_s$) and is determined by the supply frequency and the number of magnetic poles:
+
+\begin{equation}
+    N_s = \frac{120f}{P}
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item $N_s$ = synchronous speed (RPM)
+    \item $f$ = electrical supply frequency (Hz)
+    \item $P$ = number of magnetic poles
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Basic-Structure-of-PMSM.jpg}
+    \caption{Basic structure of a PMSM\cite{PMSMDiagram}}
+    \label{fig:pmsm_structure}
+\end{figure}
+
+The permanent magnets within the rotor produce a magnetic field that interacts with the rotating magnetic field generated by the stator. The displacement between these two magnetic fields produces torque which makes the rotor follow the rotating field. The rotor spins at the same speed as the stator's rotating magnetic field, resulting in no slip between them. An increase in the load on the rotor increases the displacement which causes the motor to produce additional torque within its operating limits.
+
+PMSMs are increasingly being used as an alternative to induction motors in applications where high efficiency, power density and precise speed control are important. PMSMs don't require rotor currents to generate their magnetic field so they avoid the associated rotor copper losses found in induction motors resulting in higher efficiency at around 91\% for a PMSM over about 88\% for an induction motor\cite{Inductioncomparison}.
+
+Another comparable motor technology is the Brushless DC Motor (BLDC). BLDC motors are also synchronous permanent-magnet machines and share many construction principles with PMSMs. One distinction is PMSMs operate with sinusoidal phase currents, while BLDC motors use electronic commutation. PMSMs offer smooth torque production and more precise control, while BLDC motors can provide a more economical solution in applications where simpler control and lower system cost are priorities. \cite{BLDCcomparison}
+
+
+\subsection{Field-Oriented Control (FOC)}
+
+Field-Oriented Control is a control technique commonly used with three-phase AC motors, including Permanent Magnet Synchronous Motors. Its primary purpose is to provide accurate control over the torque and magnetic flux produced by the motor. While other control methods regulate the three-phase currents directly, FOC represent the currents in a rotating reference frame which allows the magnetic flux and torque-producing components of the current to be controlled independently. This provides improved speed regulation, smoother operation and a faster response to any changes in load the motor may face.\cite{field-oriented-control}
+
+The principle behind FOC is the representation of the motor's three-phase electrical quantities using two perpendicular components, the direct axis (d-axis) and quadrature axis (q-axis), that form a rotating reference frame which follows the position of the rotor's magnetic field by aligning the d-axis with the rotor's permanent-magnet flux with the q-axis positioned 90 degrees from it. This greatly simplifies the control of the motor by allowing the alternating three-phase currents to be expressed as approximately constant values under steady-state operating conditions.
+
+To obtain these values, FOC uses the Clarke transform and the Park transform. The Clarke transform converts the three-phase stator currents ($i_U$, $i_V$ and $i_W$) into two components within a stationary reference frame, referred to as the $\alpha$ and $\beta$ axes\cite{mathworksFOC}. Assuming a balanced three-phase system, where the sum of the phase currents is zero, the transformation can be expressed as:
+
+\begin{equation}
+\begin{bmatrix}
+i_\alpha \\
+i_\beta
+\end{bmatrix}
+=
+\frac{2}{3}
+\begin{bmatrix}
+1 & -\frac{1}{2} & -\frac{1}{2} \\
+0 & \frac{\sqrt{3}}{2} & -\frac{\sqrt{3}}{2}
+\end{bmatrix}
+\begin{bmatrix}
+i_U \\
+i_V \\
+i_W
+\end{bmatrix}
+\label{eq:clarke_transform}
+\end{equation}
+
+This reduces the three current measurements to two components while still retaining the information required to represent the resultant stator current vector. These stationary $\alpha$-$\beta$ components are then transformed into the rotating d-q reference frame by the Park transformation using the rotor's electrical position ($\theta_e$), allowing the reference frame to remain aligned with the rotor's magnetic field\cite{infineon2020PSoC4FOC}:
+
+\begin{equation}
+\begin{bmatrix}
+i_d \\
+i_q
+\end{bmatrix}
+=
+\begin{bmatrix}
+\cos(\theta_e) & \sin(\theta_e) \\
+-\sin(\theta_e) & \cos(\theta_e)
+\end{bmatrix}
+\begin{bmatrix}
+i_\alpha \\
+i_\beta
+\end{bmatrix}
+\label{eq:park_transform}
+\end{equation}
+
+Since the rotating reference frame follows the rotor's electrical position, the resulting d-axis and q-axis current components can be treated as approximately DC quantities under steady-state operating conditions making it possible to regulate the two components independently with conventional control techniques.
+
+Once the d-q currents have been calculated, they can be compared against their respective reference values. The differences between the measured and requested currents are passed into a Proportional-Integral (PI) control that calculates the required updated voltage commands. These voltage commands can then be converted back into the stationary reference frame using the inverse Park transformation:
+
+\begin{equation}
+\begin{bmatrix}
+v_\alpha \\
+v_\beta
+\end{bmatrix}
+=
+\begin{bmatrix}
+\cos(\theta_e) & -\sin(\theta_e) \\
+\sin(\theta_e) & \cos(\theta_e)
+\end{bmatrix}
+\begin{bmatrix}
+v_d \\
+v_q
+\end{bmatrix}
+\label{eq:inverse_park_transform}
+\end{equation}
+
+The resulting voltage commands are passed to the modulation algorithm, which determines the switching duty cycles of the three-phase inverter\cite{pillay1989PMSMModelling}. The resulting voltages are then applied to the motor windings which allows the controller to regulate the stator currents and control the motor's torque and magnetic flux.
+
+An important requirement of FOC is accurate knowledge of the rotor's electrical position which is used to determine the orientation of the rotating d-q reference frame which can be obtained by using physical position sensors or through sensorless estimation algorithms that calculate the rotor position from measured electrical quantities\cite{infineon2020PSoC4FOC}. The Park transformation uses the rotor's electrical angle \(\theta_e\) to convert the stationary current components into the rotating d-q reference frame. If the estimated angle is incorrect, the calculated d-axis and q-axis currents will also be incorrect, thus reducing torque production, increasing the current consumption, and causing unstable or inefficient operation.
+
+\subsection{Rotor position and speed feedback}
+The system has both a mechanical position and an electrical rotor angle. The mechanical position describes the physical angle of the motor shaft, while the electrical angle describes the angular position of the rotor's magnetic field relative to the stator\cite{moffatRotorAngleStability}. These are related through the equation:
+\begin{equation}
+    \theta_e\ = p\theta_m\
+\end{equation}
+
+Where 
+\begin{itemize}
+    \item  \(\theta_e\) = electrical rotor position (radians)
+    \item \(\theta_m\) = mechanical rotor position (radians)
+    \item \(p\) = number of pole pairs
+\end{itemize}
+
+Rotor speed is also required for closed-loop speed control as the measured or estimated motor speed is compared against the requested speed and the torque-producing current is adjusted to minimise the difference. This allows the motor to maintain its requested speed when the mechanical load changes.
+
+One method of tracking the motor position is using Hall-effect sensors. Hall-effect sensors detect changes in magnetic fields to determine the approximate position of a motor's rotor. In a typical three-phase PMSM or BLDC motor, three Hall sensors are positioned around the stator, producing digital outputs that change as the rotor magnets pass their sensing positions. These three sensors then generate a sequence of binary states corresponding to different rotor positions\cite{renesas2014PMSMEncoder}.
+
+The controller can then use the transitions between these states to determine the direction of rotation and estimate rotor speed by measuring the time between transitions. However, Hall sensors provide relatively imprecise position information compared with an encoder which can limit the precision of FOC, particularly at low speeds or when smooth torque production is required.
+
+Another method of tracking position is use of rotary encoders which are used to provide more detailed information about the angular position of a motor shaft. They are commonly divided into 2 types, incremental and absolute encoders\cite{bepc2024EncoderComparison}.
+
+Incremental encoders generate electrical pulses as the motor shaft rotates and by counting these pulses the controller can calculate the change in shaft position. Many incremental encoders have two output signals offset from each other by 90 degrees, this is known as quadrature and it allows the controller to determine both the direction and relative speed of rotation. Some encoders also provide an index signal which identifies a reference position once per revolution. An absolute encoder instead provides a unique digital value corresponding to the shaft's angular position. This allows it to be able to identify its position immediately without first counting movement from a reference point.
+
+Encoders provide higher resolution than Hall sensors which makes them useful in applications where precise speed and position control are required. However, they also greatly increase system cost and require introducing another component to be mechanically and electrically integrated into the motor assembly, increasing complexity.
+
+\subsection{Sensorless rotor-position estimation}
+As an alternative to using physical position sensors some systems instead estimate the rotor's position and speed using the motor's electrical characteristics such as phase currents, applied voltages and the motor's electrical model.
+
+One of the principles used in sensorless control is back electromotive force (back-EMF). As the permanent magnets move relative to the stator windings a voltage is induced in the windings, the magnitude and frequency of which is related to the rotor's rotational speed while its phase provides information about the rotor's position. This allows the controller to be able to estimate the rotor's position\cite{imperix2021SensorlessSMO}. 
+
+
+A simplified PMSM voltage equation in the stationary reference frame is:
+\[
+\boldsymbol{v}_{\alpha\beta}
+=
+R_s\boldsymbol{i}_{\alpha\beta}
++
+L_s\frac{d\boldsymbol{i}_{\alpha\beta}}{dt}
++
+\boldsymbol{e}_{\alpha\beta}
+\]
+
+Where:
+\begin{itemize}
+    \item \(\boldsymbol{v}_{\alpha\beta}\) = stator voltage vector
+    \item \(R_s\) = stator winding resistance
+    \item \(\boldsymbol{i}_{\alpha\beta}\) = stator current vector
+    \item \(L_s\) = stator inductance (simplified model)
+    \item \(\boldsymbol{e}_{\alpha\beta}\) = back-EMF vector.
+    
+\end{itemize}
+
+By measuring the applied stator voltages and the phase currents, the controller can estimate the back-EMF which can then be used to calculate the rotor's electrical position and speed.
+
+There are several algorithms that can perform this estimation one of which is a sliding mode observer which uses a mathematical model and feedback from the measured currents, comparing the predicted motor currents against the actual measurements and using the difference between them to correct the estimates and the estimates can then be used to calculate the rotor position and speed.
+
+Another method is utilising an adaptive observer which also utilises a mathematical model of the motor. However it continuously adjusts its estimated variables to reduce the difference between predicted and measured motor behaviour before estimating rotor position, speed and other motor parameters. 
+
+A limitation of both these methods is the induced voltage being very small while the motor is stationary or at low speeds, making it difficult for the controller to distinguish the back-EMF from electrical noise and measurement errors resulting in being unable to reliably determine rotor position\cite{imperix2021PMSMStartup}.
+
+While the use of a sensorless FOC removes the need for physical sensors and reduces hardware complexity, it also places greater demands on the motor-control algorithm and its parameter accuracy. Additionally the estimated signals can contain noise which requires additional filtering and signal processing, obviating the reduced complexity.
+
+\subsection{Motor-control power electronics and measurement}
+Operating a PMSM require the voltage and current that being supplied to the stator windings to be regulated. While conventional AC motors are supplied with a fixed-frequency power supply, a motor controlled with FOC requires the applied voltage and frequency to be continuously adjusted meaning a three-phase voltage-source inverter that converts the DC supply into three AC voltages is required to allow the controller to regulate the motor's speed and torque by controlling the electrical power.
+
+A typical three-phase voltage-source inverter consists of six semiconductor switching devices arranged into three half-bridge circuits\cite{ROSS2012697}, with each circuit supplying one of the motor's phases. Each phase has two switches, upper and lower, which operate complementarily to one another and connect the motor winding to either the positive or negative DC supply rail\cite{niThreePhaseInverter}.
+
+A key consideration in the inverter is preventing a half-bridge's upper and lower switches from conducting simultaneously. This is known as shoot-through and would cause a short circuit, risking damage to the circuit. It is prevented by introducing a short delay known as dead time between the switching signals which ensures one switch is off before the other is enabled.
+
+The switches are controlled using the microcontroller's Pulse Width Modulation (PWM) signals which rapidly switch between conducting and non-conducting to produce an average phase voltage that's determined by the duty cycle of the signal being produced. The resulting current waveform is then smoothed out by the inductance in the windings, providing the motor with the required sinusoidal three-phase supply.\cite{infineon2024AN239646} The voltage applied to the motor windings is controlled by adjusting the proportion of time that each inverter switching device remains on during a period. The duty cycle is the ratio between the time a switching device is conducting and its total switching period where:
+
+\begin{equation}
+    D = \frac{T_{\mathrm{on}}}{T_{\mathrm{s}}}
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item $D$ = switching duty cycle
+    \item $T_{\mathrm{on}}$ = switching on-time
+    \item $T_{\mathrm{s}}$ = total switching period
+\end{itemize}
+
+By varying the duty cycles for each of the three inverter phases the controller can generate the required stator voltage vector. In an FOC these duty cycles are calculated using the voltage commands that are produced by the d-q current controllers. This allows the inverter's output to be continuously adjusted and respond to any changes in requested operation.
+
+Accurate measurement of the electrical quantities within a motor-drive system is a necessity for FOC operation. These measurements are converted into digital values using Analogue-to-Digital Converters (ADCs) which allows the microcontroller to read the values and process them to understand the motor's current operation. The phase-current measurement is especially important due to FOC making use of the measured currents to calculate the d-axis and q-axis current components. For this current sensors are included within the inverter often utilising shunt resistors. 
+
+A shunt resistor is used to measure the current by reading the small voltage across a resistor which is proportional to the current flowing through it as described by Ohm's law:
+
+\begin{equation}
+    V_{\mathrm{shunt}} = I_{\mathrm{shunt}} R_{\mathrm{shunt}}
+\end{equation}
+
+Where:
+\begin{itemize}
+    \item $V_{\mathrm{shunt}}$ = voltage across shunt resistor
+    \item $I_{\mathrm{shunt}}$ = current flowing through shunt resistor
+    \item $R_{\mathrm{shunt}}$ = shunt resistance
+\end{itemize}
+
+The output voltage is then amplified read by an ADC input for the microcontroller to use in calculating the corresponding phase current. This provides accurate current feedback at a low cost but the resistor can also introduce power dissipation and requires suitable signal conditioning\cite{infineonAN239969}. 
+
+Another important value that must be monitored is the DC-link voltage which is used to determine the available supply voltage, allowing the controller to account for variations in the DC supply while calculating the output voltages. It can also be utilised to identify abnormal supply conditions that can affect the operation of the system such as undervoltage or overvoltage.
+
+Another responsibility of the microcontroller is monitoring the measured electrical quantities and comparing them against predefined operating limits\cite{infineonAN239969}. If a fault condition is detected then the system can disable the outputs and prevent further power being delivered to the motor. Hardware-based protection can also be incorporated into the gate-driver circuitry to provide a faster response to severe faults that may occur too quickly for the main control algorithm to process.
+
+\subsection{Motor Control Microcontrollers}
+In modern engineering, microcontrollers (MCUs) are commonly used for motor-control systems as they provide a programmable means of monitoring the operation of the motor and the power electronics driving the motor. Motor-control applications require predictable execution times and must be able to quickly respond to changing operating conditions and be able to repeatedly acquire measurements, execute the control algorithm, and update the inverter switching signals at a high frequency to maintain stable motor operation and achieve the required torque and speed response.
+
+The processing requirements of a motor-control application depend on the complexity of the control algorithm and the performance expected from the system. Simpler methods, such as six-step block commutation, require limited processing power whereas more advanced techniques, such as FOC, that involve additional complex mathematical operations such as coordinate transformations, proportional-integral control calculations and PWM generation. Many Motor-control MCUs incorporate processing capabilities such as digital signal processing instructions and floating-point units in an effort to reduce the time required to perform these calculations.
+
+The hardware peripherals available on a motor-control board are another important consideration when choosing a board. Including high-speed analogue-to-digital converters (ADCs) allows the controller to measure motor phase currents and DC-link voltage. Dedicated timers and PWM modules are other valuable peripherals as they can can maintain accurate switching timings while the processor is carrying out other operations which can be especially important in applications where control algorithms must execute within fixed sampling periods. Other valuable peripherals include analogue comparators which can be used for fault detection, dedicated interfaces for encoder and Hall sensors which can make it easier to receive rotor-position feedback, and communication interfaces such as UART and CAN to be used for exchanging data with external devices. Integrating these peripherals into the MCU can reduce the need for external circuitry, simplifying the system design and making for simpler project integration. It also allows for time-critical operations to be handled independently. For example using a hardware comparator can detect an overcurrent condition and trigger a PWM shutdown without having to wait for the processor to execute a check in software. This can lower the response time of protective functions, possibly avoiding damage to the hardware, while also reducing the workload being placed on the processor.
+
+
+\section{Getting to know the kit}
+
+\subsection{Contents}
+The kit provides is a complete platform that can be used to test and develop motor control applications without the user being required to source additional hardware. It contains the KIT\_PSC3M5\_CC2 motor control card, a KITMOTORDC250W24VTOBO1 power board, a drive adapter card and a Nanotec DB42M03 permanent magnet synchronous motor (PMSM). A 24 V power supply and USB-C cable are also included to provide the power and connect to the controller to program the controller and read from the serial.
+
+\subsection{The Control board}
+The control board is built around the PSC3M5FDS2AFQ1 microcontroller which is part of Infineon's PSoC Control C3M5 family that is based on an Arm Cortex-M33 processor. It operates at 180 MHz and has 256 KB of onboard Flash memory and 64 KB of SRAM, providing the processing capability and memory required to implement the motor-control algorithms.
+
+The board also includes a number of peripherals and interfaces to support development and communication with external hardware. A USB-C connector is used to provide power and a connection to a PC with an onboard XMC4200 microcontroller handling the programming. It is also used as a UART output for debugging and serial inputs and outputs. For additional connectivity the board provides an isolated CAN interface, an ETM header, an MADK M5 connector and a MikroBUS socket. These interfaces allow the controller to be able to communicate with external interfaces and integrate with larger systems. The board also includes two potentiometers for adjusting control inputs, four LEDs, of which two are user programmable, and two push buttons with one being dedicated to resetting the controller and the other available for user-defined functionality. These features are useful for debugging purposes and user inputs.
+
+The board is designed to support the control of two motors, with separate motor-control resources and dedicated encoder and Hall sensor inputs for each.
+
+
+
+\subsection{The Motor and Power electronics}
+The kit includes a Nanotec DB42S03 brushless DC motor for use as the test motor for evaluating the control system. It is an 8-pole, three-phase motor with a rated voltage of 24 V and a rated current of 1.79 A. The motor has a rated loaded speed of 4000 RPM, with a no load speed of 6200 RPM and a peak torque of 0.19 Nm, with a rated torque of 0.0625 Nm\cite{nanotec_DB42S03}. Its compact size and low power rating make it suitable for demonstrating and testing the motor-control capabilities of the development kit. The motor incorporates Hall sensors that can be used to provide rotor position feedback to the controller which can be used for commutation and speed control.
+
+The motor is driven through the KITMOTORDC250W24VTOBO1 power board which acts as the interface between the DC power supply and the motor and uses an inverter to convert the supplied DC voltage into the three-phase AC waveforms necessary to drive the PMSM. It also provides measurement and protection circuitry that is required for motor operation, allowing the controller to monitor the system and regulate the motor current.
+
+Power is input through a barrel jack from an included 24 V DC power supply which provides the DC-link voltage for the inverter and can be used as the input for the microcontroller. A drive adapter card is used to connect the control board to the power electronics, allowing multiple power boards to be connected allowing multiple motors to be powered simultaneously.
+
+\subsection{Setting up}
+The board arrives preprogrammed with a demonstration application that allows the supplied motor to be operated using one of the onboard potentiometers to adjust its speed. The motor can also be reversed using one of the onboard push buttons. This provides a simple initial test of the hardware and confirms all the supplied components were functioning correctly.
+
+The tutorial supplied with the kit recommends using Infineon's ModusToolbox Motor Suite GUI for configuring and testing the system. This software provides a convenient interface for controlling the motor and monitoring its operation. It includes live data readouts and a digital oscilloscope, allowing the user to observe signals within the control system while adjusting operating parameters and provides the ability to configure the motor and control-system parameters. However, One limitation of the software is Motor Suite is only available for Windows, with no native versions for macOS or Linux. This can introduce difficulties for users with workflows including other platforms, potentially requiring a virtual machine or Windows emulation to access the full development environment.
+
+
+\subsection{Programming}
+The recommended IDE for programming the kit is Eclipse for ModusToolbox, Infineon's own embedded software development environment for building applications on its microcontrollers and wireless devices. Unlike the Motor Suite GUI, the IDE is cross-platform, with native support for Windows, macOS and Linux. The IDE provides a relatively simple and straightforward development environment with a text editor and a range of tools for configuring and programming the microcontroller. As it is specifically designed for Infineon's hardware, it includes several features that simplify development. One particularly useful feature is the device configuration interface, which allows peripherals such as GPIO pins and timers to be configured through graphical menus rather than requiring the user to manually modify the associated configuration files. The IDE also integrates with the J-Link programming and debugging interface, allowing the user to connect to the development board, program the microcontroller and access serial communication. Dedicated build and upload options are provided within the interface which removes the need to perform these operations manually through the terminal. Basic debugging functionality is also available with simple to use tools to step through code and investigate issues during development being provided. One drawback with Eclipse is the lack of readily available Git integration within the default installation leading to a reliance on the terminal for version control. Eclipse does support additional functionality through its plugin marketplace, however, where extensions can be installed to provide Git integration and other development tools.
+
+
+
+
+\subsection{Demo Programs}
+
+Infineon provides a range of example projects that can be easily accessed and imported through Eclipse IDE. These examples demonstrate the features of the development board and provide a useful starting point for developing custom applications. They showcase the use of a variety of onboard peripherals such as the onboard LEDs, potentiometers and communication interfaces, as well as examples demonstrating basic motor-control functionality.
+
+The simpler examples provide an introduction to the hardware and software environment and allow individual peripherals to be tested and configured. This helps to build familiarity with the microcontroller and gain an understanding of how the different peripherals can be initialised, configured and accessed within the firmware.
+
+The more advanced examples then demonstrate how these individual components can be brought together to implement more complete applications. These include motor-control examples, which provide implementations of control techniques for operating the supplied motor, T
+offering a foundation for further development by allowing existing firmware to be explored and modified rather than requiring an entire control system to be written from scratch.
+
+One particularly useful example is the sensorless FOC implementation for a PMSM which provides a more advanced demonstration of the capabilities of the C3M5 by incorporating current measurement, rotor position estimation and closed-loop speed control. The example provides an existing implementation that can be configured for the supplied motor and used as a starting point for further experimentation. Having access to this software is beneficial and greatly simplifies the process of implementing a complete FOC system.
+
+The availability of these examples is a significant advantage of the Infineon development environment as they reduce the initial learning curve and provide practical demonstrations of the hardware capabilities, making it easier to begin developing custom applications. The examples also provide an opportunity to learn how Infineon structures its software and implements peripheral configuration, which is particularly valuable when moving beyond the supplied demonstrations.
+
+
+\newpage
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
