@@ -399,6 +399,9 @@ void lcd_draw_dashboard(
     float rpm,
     float requested_rpm,
     unsigned int position,
+    float iu,
+    float iv,
+    float iw,
     int state,
     int enabled,
     bool rtc_valid,
@@ -407,61 +410,45 @@ void lcd_draw_dashboard(
     int rtc_second,
     uint32_t faults,
     bool connected
-){
-
-char text[32];
-
-    /// Header
-lcd_draw_text(4, 4, "MOTOR MONITOR", CYAN, BLACK, 1);
-
-// RTC time between title and connection status
-if (rtc_valid)
+)
 {
-    char time_text[16];
+    char text[32];
 
-    snprintf(
-        time_text,
-        sizeof(time_text),
-        "%02d:%02d:%02d",
-        rtc_hour,
-        rtc_minute,
-        rtc_second
-    );
+    // Header
+    lcd_draw_text(4, 4, "MOTOR MONITOR", CYAN, BLACK, 1);
 
-    lcd_draw_text_field(
-        104, 4,
-        84, 7,
-        time_text,
-        WHITE,
-        BLACK,
-        1
-    );
-}
-else
-{
-    lcd_draw_text_field(
-        104, 4,
-        84, 7,
-        "--:--:--",
-        GREY,
-        BLACK,
-        1
-    );
-}
+    // RTC time
+    if (rtc_valid)
+    {
+        char time_text[16];
 
-// Connection status
-if (connected){
-    lcd_draw_text_field(194, 4, 42, 7, "LINK OK", GREEN, BLACK, 1);}
-else
-{
-    lcd_draw_text_field(194, 4, 42, 7, "NO LINK", RED, BLACK, 1);
-}
+        snprintf(time_text, sizeof(time_text),
+                 "%02d:%02d:%02d",
+                 rtc_hour, rtc_minute, rtc_second);
 
+        lcd_draw_text_field(
+            104, 4, 84, 7,
+            time_text, WHITE, BLACK, 1
+        );
+    }
+    else
+    {
+        lcd_draw_text_field(
+            104, 4, 84, 7,
+            "--:--:--", GREY, BLACK, 1
+        );
+    }
 
-// Column divider
+    // Connection status
+    if (connected)
+        lcd_draw_text_field(194, 4, 42, 7, "LINK OK", GREEN, BLACK, 1);
+    else
+        lcd_draw_text_field(194, 4, 42, 7, "NO LINK", RED, BLACK, 1);
+
+    // Column divider
     lcd_fill_rect(120, 20, 1, 110, GREY);
 
-    // ---- Left column: speed and status ----
+    // LEFT COLUMN: SPEED AND STATUS
     lcd_draw_text(4, 22, "MOTOR SPEED", WHITE, BLACK, 1);
 
     snprintf(text, sizeof(text), "%.0f", rpm);
@@ -479,7 +466,9 @@ else
     else
         lcd_draw_text_field(4, 96, 70, 7, "DISABLED", RED, BLACK, 1);
 
-    snprintf(text, sizeof(text), "FAULT %04lX", (unsigned long)faults);
+    snprintf(text, sizeof(text), "FAULT %04lX",
+             (unsigned long)faults);
+
     lcd_draw_text_field(
         4, 114, 90, 7,
         text,
@@ -488,41 +477,48 @@ else
         1
     );
 
-   // ---- Right column: currents and requested speed ----
+    // RIGHT COLUMN: POSITION
+    lcd_draw_text(128, 21, "POSITION", YELLOW, BLACK, 1);
 
-/* Hall sensor position */
-lcd_draw_text(128, 22, "POSITION", YELLOW, BLACK, 1);
+    if (position <= 7U)
+        snprintf(text, sizeof(text), "%u", position);
+    else
+        snprintf(text, sizeof(text), "---");
 
-if (position <= 7U)
-{
-    snprintf(text, sizeof(text), "%u", position);
-}
-else
-{
-    snprintf(text, sizeof(text), "---");
-}
+    lcd_draw_text_field(
+        128, 34, 108, 14,
+        text, WHITE, BLACK, 2
+    );
 
-lcd_draw_text_field(
-    128, 38, 84, 18,
-    text,
-    WHITE,
-    BLACK,
-    2
-);
+    // Phase currents
+    lcd_draw_text(128, 53, "PHASE CURRENT (A)", YELLOW, BLACK, 1);
 
+    snprintf(text, sizeof(text), "U: %+.2f A", iu);
+    lcd_draw_text_field(
+        128, 67, 108, 9,
+        text, CYAN, BLACK, 1
+    );
 
-lcd_draw_text(128, 82, "REQUESTED", YELLOW, BLACK, 1);
+    snprintf(text, sizeof(text), "V: %+.2f A", iv);
+    lcd_draw_text_field(
+        128, 80, 108, 9,
+        text, CYAN, BLACK, 1
+    );
 
-snprintf(text, sizeof(text), "%.0f", requested_rpm);
+    snprintf(text, sizeof(text), "W: %+.2f A", iw);
+    lcd_draw_text_field(
+        128, 93, 108, 9,
+        text, CYAN, BLACK, 1
+    );
 
-lcd_draw_text_field(
-    128, 96,
-    108, 21,
-    text,
-    CYAN,
-    BLACK,
-    3
-);
+    // Requested speed
+    lcd_line(128, 106, 108, GREY);
 
-lcd_draw_text(128, 120, "RPM", CYAN, BLACK, 1);
+    lcd_draw_text(128, 110, "REQ RPM", YELLOW, BLACK, 1);
+
+    snprintf(text, sizeof(text), "%.0f", requested_rpm);
+    lcd_draw_text_field(
+        174, 110, 62, 18,
+        text, GREEN, BLACK, 2
+    );
 }
